@@ -35,20 +35,21 @@ My objective is to bridge mathematical modeling, statistical analysis, and pract
 - **Monitor portfolio performance:** Track positions, available capital, profits, losses, and investment returns.
 - **Manage trade execution:** Preview and validate orders before submission, with safeguards against duplicate transactions.
 
-## Application Architecture
+## Example Application Architecture
 
 ```mermaid
-flowchart TD
-    A[Market Data] --> B[Stock Screening]
-    B --> C[Momentum Ranking]
-    C --> D[Strategy Engine]
-    D --> E[Backtesting]
-    D --> F[Trading Signals]
-    F --> G[Order Validation]
-    G --> H[Alpaca Paper Trading]
-    I[Manual Trading] --> G
-    G --> J[Webull Sandbox]
-    H --> K[Portfolio Dashboard]
+%%{init: {"flowchart": {"nodeSpacing": 15, "rankSpacing": 20}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+    A[Market Data] --> B[Screening]
+    B --> C[Ranking]
+    C --> D[Strategy]
+    D --> E[Backtest]
+    D --> F[Signals]
+    F --> G[Validation]
+    I[Manual Trade] --> G
+    G --> H[Alpaca]
+    G --> J[Webull]
+    H --> K[Portfolio]
     J --> K
 ```
 
