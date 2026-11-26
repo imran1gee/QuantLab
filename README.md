@@ -130,17 +130,9 @@ Both platforms provide APIs that allow QuantLab to communicate directly with bro
 
 The purpose of integrating two brokers is to develop a flexible trading platform that is not dependent on a single brokerage service.
 
+## Programming Languages
 
-## Technology Stack
-
-- Python
-- Django
-- HTML, CSS and JavaScript
-- NumPy and pandas
-- SQLite
-- Chart.js
-- Alpaca API
-- Webull OpenAPI
+Python · Django · HTML · CSS · JavaScript · NumPy · pandas · SQLite · Chart.js · Alpaca API · Webull OpenAPI
 
 
 ```
