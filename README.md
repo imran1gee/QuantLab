@@ -104,13 +104,9 @@ stock selection provides an advantage over passive investing.
 
 ### Portfolio Construction
 
-| Parameter | Configuration |
-|---|---|
-| Portfolio size | 10 securities |
-| Allocation | Equal weight |
-| Backtest rebalancing | Monthly |
-| Benchmark | SPY |
-| Transaction costs | 0.1% per side |
+The portfolio consists of the ten highest-ranked stocks with positive momentum scores. Capital is distributed equally, with 10% allocated to each stock when all ten are selected.
+
+In the backtest, the portfolio is rebalanced monthly based on updated momentum rankings. Its performance is compared against SPY, accounting for a transaction cost of 0.1% on each purchase and sale.
 
 ## Preliminary Backtesting Results
 
