@@ -35,23 +35,6 @@ My objective is to bridge mathematical modeling, statistical analysis, and pract
 - **Monitor portfolio performance:** Track positions, available capital, profits, losses, and investment returns.
 - **Manage trade execution:** Preview and validate orders before submission, with safeguards against duplicate transactions.
 
-## Example Application Architecture
-
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 13, "rankSpacing": 16}, "themeVariables": {"fontSize": "42px"}}}%%
-flowchart LR
-    A[Market Data] --> B[Screening]
-    B --> C[Ranking]
-    C --> D[Strategy]
-    D --> E[Backtest]
-    D --> F[Signals]
-    F --> G[Validation]
-    I[Manual Trade] --> G
-    G --> H[Alpaca]
-    G --> J[Webull]
-    H --> K[Portfolio]
-    J --> K
-```
 
 ## Quantitative Strategy
 
@@ -242,6 +225,23 @@ Open http://127.0.0.1:8000 in your browser.
 - Interactive strategy configuration
 - Public demonstration environment with simulated data
 
+## Example Application Architecture
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 13, "rankSpacing": 16}, "themeVariables": {"fontSize": "42px"}}}%%
+flowchart LR
+    A[Market Data] --> B[Screening]
+    B --> C[Ranking]
+    C --> D[Strategy]
+    D --> E[Backtest]
+    D --> F[Signals]
+    F --> G[Validation]
+    I[Manual Trade] --> G
+    G --> H[Alpaca]
+    G --> J[Webull]
+    H --> K[Portfolio]
+    J --> K
+```
 
 
 ## Disclaimer
