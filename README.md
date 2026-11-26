@@ -110,11 +110,11 @@ In the backtest, the portfolio is rebalanced monthly based on updated momentum r
 
 ## Preliminary Backtesting Results
 
-Backtest period: November 2021 to November 2026.
+Backtesting means testing a trading strategy using historical market data to understand how it would have performed in the past.
 
-Initial investment: $10,000.
+I tested the momentum strategy over five years, from November 2021 to November 2026, starting with a hypothetical investment of $10,000. For comparison, I invested the same hypothetical amount in SPY, an exchange-traded fund that tracks the S&P 500.
 
-| Metric | Momentum | SPY |
+| Metric | Momentum Strategy | SPY |
 |---|---:|---:|
 | Final portfolio value | $123,857 | $15,500 |
 | Total return | 1,138.58% | 55.00% |
@@ -123,11 +123,22 @@ Initial investment: $10,000.
 | Sharpe ratio | 1.331 | 0.594 |
 | Maximum drawdown | 50.50% | 25.38% |
 
-These are exploratory, historical research results.
-The security universe was selected using recent market
-information, introducing selection and survivorship bias.
-The results do not establish future profitability.
+### Understanding the Results
 
+- **Final portfolio value:** How much the initial $10,000 investment would have been worth at the end of the five-year period.
+- **Total return:** The percentage gain over the entire investment period.
+- **Annualized return:** The equivalent compounded yearly growth rate of the investment.
+- **Annualized volatility:** How much investment returns fluctuate. Higher volatility indicates greater uncertainty and risk.
+- **Sharpe ratio:** Measures how much excess return is earned relative to the risk taken. A higher value generally indicates better risk-adjusted performance.
+- **Maximum drawdown:** The largest percentage decline from a previous portfolio peak during the investment period.
+
+### What Do These Results Tell Us?
+
+The momentum strategy generated substantially higher historical returns than SPY, but it also involved considerably higher risk. At one point, the portfolio lost approximately half its value relative to its previous peak.
+
+These results are preliminary. Since the stocks were selected using recent market information, the backtest may favor companies that survived or performed well. This can make historical performance appear better than it would have been in practice.
+
+Further testing with unbiased historical stock selection and forward paper trading is necessary before drawing conclusions about the strategy's effectiveness.
 ## Broker Integration
 
 | Feature | Alpaca | Webull |
