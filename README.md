@@ -17,21 +17,15 @@ The platform allows me to develop, backtest, and evaluate quantitative trading m
 
 My objective is to bridge mathematical modeling, statistical analysis, and practical algorithmic trading within a single research environment.
 
-## Features
+## QuantLab Research Goals
 
-- Market overview and technical indicators
-- US equity universe screening
-- Multi-horizon momentum stock rankings
-- Historical strategy backtesting
-- SPY benchmark comparison
-- Systematic trading signal generation
-- Portfolio and account monitoring
-- Alpaca paper-trading integration
-- Webull sandbox integration
-- Dollar-based and share-based order previews
-- Signed order confirmation
-- Duplicate-order protection
-- Broker-specific order validation
+- **Explore the market:** Monitor stock prices, trading volumes, volatility, and technical indicators.
+- **Find trading opportunities:** Screen thousands of US-listed securities and rank stocks using quantitative models.
+- **Develop trading strategies:** Investigate market momentum across different time horizons and generate systematic trading signals.
+- **Test before investing:** Evaluate trading strategies using historical market data and compare their performance against the S&P 500 (SPY).
+- **Experiment with paper trading:** Place simulated buy and sell orders through supported Alpaca and Webull broker integrations without risking real capital.
+- **Monitor portfolio performance:** Track positions, available capital, profits, losses, and investment returns.
+- **Manage trade execution:** Preview and validate orders before submission, with safeguards against duplicate transactions.
 
 ## Application Architecture
 
