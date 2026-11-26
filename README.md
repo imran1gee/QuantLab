@@ -130,19 +130,7 @@ handling require further testing.
 - Alpaca API
 - Webull OpenAPI
 
-## Project Structure
 
-```text
-QuantLab/
-├── brokers/       # Broker integrations and execution
-├── config/        # Django configuration
-├── dashboard/     # Application views
-├── portfolio/     # Security and portfolio models
-├── strategies/    # Quantitative research and signals
-├── templates/     # Web interface
-├── manage.py
-├── requirements.txt
-└── README.md
 ```
 
 ## Installation
