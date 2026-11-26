@@ -1,13 +1,13 @@
 # QuantLab
 
+<p align="left">
+  <img src="docs/images/alpaca.png" height="65" alt="Alpaca">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/webull.png" height="65" alt="Webull">
+</p>
+
 ### Quantitative Research & Multi-Broker Paper Trading Platform
 
-![Python](https://img.shields.io/badge/Python-3-blue)
-![Django](https://img.shields.io/badge/Framework-Django-green)
-![Alpaca](https://img.shields.io/badge/Broker-Alpaca-orange)
-![Webull](https://img.shields.io/badge/Broker-Webull-blue)
-![Trading](https://img.shields.io/badge/Trading-Paper%20Only-brightgreen)
-![Status](https://img.shields.io/badge/Status-Research%20Prototype-yellow)
 
 ## Overview
 
