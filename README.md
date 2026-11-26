@@ -38,7 +38,7 @@ My objective is to bridge mathematical modeling, statistical analysis, and pract
 ## Example Application Architecture
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 15, "rankSpacing": 20}, "themeVariables": {"fontSize": "12px"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 13, "rankSpacing": 16}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart LR
     A[Market Data] --> B[Screening]
     B --> C[Ranking]
