@@ -124,20 +124,12 @@ These results are preliminary. Since the stocks were selected using recent marke
 Further testing with unbiased historical stock selection and forward paper trading is necessary before drawing conclusions about the strategy's effectiveness.
 ## Broker Integration
 
-| Feature | Alpaca | Webull |
-|---|---|---|
-| Account monitoring | Verified | Verified |
-| Portfolio API | Verified | Verified |
-| Order history API | Verified | Verified |
-| Dollar-based buy preview | Supported | Verified |
-| Share-based limit buy | Implemented | Implemented |
-| Buy submission | Implemented | Implemented |
-| Sell submission | Implemented | Pending |
-| Strategy execution | Pilot implementation | Pending |
-| Live trading | Disabled | Disabled |
+I integrated QuantLab with two brokerage platforms, **Alpaca and Webull**, to experiment with financial market data, manage portfolios, and test trading strategies through paper trading without risking real money.
 
-Actual application-level order execution and fill
-handling require further testing.
+Both platforms provide APIs that allow QuantLab to communicate directly with brokerage accounts, retrieve account information, monitor positions, and submit trading orders.
+
+The purpose of integrating two brokers is to develop a flexible trading platform that is not dependent on a single brokerage service.
+
 
 ## Technology Stack
 
