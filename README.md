@@ -58,19 +58,49 @@ flowchart LR
 The current strategy uses multi-horizon momentum
 to rank securities.
 
-| Trading Horizon | Weight |
-|---|---:|
-| 21 trading days | 25% |
-| 63 trading days | 25% |
-| 126 trading days | 25% |
-| 252 trading days | 25% |
+## Quantitative Strategy: Multi-Horizon Momentum
 
-Momentum score:
+The idea behind this strategy is to identify stocks that
+have demonstrated strong price performance over different
+time periods. Rather than relying on recent price movements
+alone, I combine short-term and long-term returns to
+evaluate the overall momentum of each stock.
 
-$$
-S_i = 0.25R_{21} + 0.25R_{63}
-+ 0.25R_{126} + 0.25R_{252}
-$$
+The historical return over a period of N trading days
+is defined as:
+
+```math
+R_N(t) = \frac{P_t-P_{t-N}}{P_{t-N}}
+```
+
+where:
+
+- P(t) is the current stock price.
+- P(t-N) is the stock price N trading days earlier.
+- N is the historical lookback period.
+
+I use four trading horizons:
+
+| Lookback Period | Approximate Duration | Weight |
+|---|---|---:|
+| 21 trading days | 1 month | 25% |
+| 63 trading days | 3 months | 25% |
+| 126 trading days | 6 months | 25% |
+| 252 trading days | 12 months | 25% |
+
+The combined momentum score for each stock is:
+
+```math
+S_i = \frac{1}{4}\left(R_{21}+R_{63}+R_{126}+R_{252}\right)
+```
+
+Stocks are ranked in descending order of their momentum
+scores. The ten highest-ranked stocks with positive scores
+are selected for an equally weighted portfolio.
+
+The strategy is evaluated through historical backtesting
+and compared against SPY to investigate whether momentum-based
+stock selection provides an advantage over passive investing.
 
 ### Portfolio Construction
 
