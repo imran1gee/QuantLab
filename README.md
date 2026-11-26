@@ -8,7 +8,15 @@
 
 ### Quantitative Research & Multi-Broker Paper Trading Platform
 
+## Author
 
+**Muhammad Imran, PhD**
+
+Computational Physics | Quantitative Research |
+Scientific Computing | Algorithmic Trading
+
+- Website: https://imran1gee.github.io
+- GitHub: https://github.com/imran1gee
 ## Motivation
 
 I developed QuantLab to experiment with real-world financial market data and investigate how different trading strategies perform under changing market conditions.
@@ -208,15 +216,7 @@ Open http://127.0.0.1:8000 in your browser.
 - Interactive strategy configuration
 - Public demonstration environment with simulated data
 
-## Author
 
-**Muhammad Imran, PhD**
-
-Computational Physics | Quantitative Research |
-Scientific Computing | Algorithmic Trading
-
-- Website: https://imran1gee.github.io
-- GitHub: https://github.com/imran1gee
 
 ## Disclaimer
 
