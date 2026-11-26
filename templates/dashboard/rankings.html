@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Rankings | QuantLab{% endblock %}
+
+{% block content %}
+
+<h1>Momentum Rankings</h1>
+{% include "dashboard/strategy_nav.html" %}
+
+<p class="muted">
+    Equal-weighted momentum across 21, 63, 126 and 252 trading days.
+</p>
+
+<div class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Symbol</th>
+                <th>Price</th>
+                <th>1M Return</th>
+                <th>3M Return</th>
+                <th>6M Return</th>
+                <th>12M Return</th>
+                <th>Momentum Score</th>
+                <th>ATR (14D)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stock in rankings %}
+            <tr>
+                <td>{{ stock.rank }}</td>
+                <td><strong>{{ stock.symbol }}</strong></td>
+                <td>${{ stock.price|floatformat:2 }}</td>
+                <td>{{ stock.momentum_21|floatformat:2 }}%</td>
+                <td>{{ stock.momentum_63|floatformat:2 }}%</td>
+                <td>{{ stock.momentum_126|floatformat:2 }}%</td>
+                <td>{{ stock.momentum_252|floatformat:2 }}%</td>
+                <td style="font-weight:bold;color:{% if stock.momentum_score > 0 %}#15803d{% elif stock.momentum_score < 0 %}#dc2626{% else %}#475569{% endif %}">
+                    {{ stock.momentum_score|floatformat:2 }}%
+                </td>
+                <td>${{ stock.atr|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9">No ranking data available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<p class="muted">
+    Stocks ranked: {{ rankings|length }} | Source: Alpaca IEX
+</p>
+
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Portfolios | QuantLab{% endblock %}
+
+{% block content %}
+
+<h1>Portfolio Management</h1>
+
+<div style="display:flex;gap:12px;margin:20px 0">
+    <a href="?broker=alpaca"
+       style="padding:10px 22px;border:1px solid #17365d;
+       border-radius:5px;text-decoration:none;
+       {% if selected_broker == 'alpaca' %}
+       background:#17365d;color:white;
+       {% endif %}">
+        Alpaca
+    </a>
+
+    <a href="?broker=webull"
+       style="padding:10px 22px;border:1px solid #17365d;
+       border-radius:5px;text-decoration:none;
+       {% if selected_broker == 'webull' %}
+       background:#17365d;color:white;
+       {% endif %}">
+        Webull
+    </a>
+</div>
+
+<p class="muted">
+    {% if selected_broker == "webull" %}
+        Webull Sandbox
+    {% else %}
+        Alpaca Paper Trading
+    {% endif %}
+</p>
+
+
+{% if error %}
+<p style="color:red">{{ error }}</p>
+{% else %}
+
+<div class="metrics">
+    <div class="panel">
+        <div class="label">Portfolio Value</div>
+        <div class="value">${{ equity|floatformat:"2g" }}</div>
+    </div>
+    <div class="panel">
+        <div class="label">Available Cash</div>
+        <div class="value">${{ cash|floatformat:"2g" }}</div>
+    </div>
+    <div class="panel">
+        <div class="label">Buying Power</div>
+        <div class="value">${{ buying_power|floatformat:"2g" }}</div>
+    </div>
+    <div class="panel">
+        <div class="label">Active Positions</div>
+        <div class="value">{{ active_positions }}</div>
+    </div>
+</div>
+
+
+{% if selected_broker == "webull" %}
+
+<div class="panel">
+    <h2>Current Holdings</h2>
+    {% if positions %}
+        <p>{{ positions|length }} position(s).</p>
+        <p>Detailed position mapping pending verification.</p>
+    {% else %}
+        <p>No open positions.</p>
+    {% endif %}
+</div>
+
+<div class="panel" style="margin-top:20px">
+    <h2>Order History</h2>
+    <p>Historical orders returned: {{ orders|length }}</p>
+    <p>Open orders: {{ open_orders|length }}</p>
+    <p class="muted">Detailed order mapping pending verification.</p>
+</div>
+
+{% else %}
+
+<div class="panel">
+    <h2>Current Holdings</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Symbol</th>
+                <th>Shares</th>
+                <th>Entry Price</th>
+                <th>Current Price</th>
+                <th>Market Value</th>
+                <th>Profit / Loss</th>
+                <th>Return</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in positions %}
+            <tr>
+                <td><strong>{{ p.symbol }}</strong></td>
+                <td>{{ p.quantity|floatformat:6 }}</td>
+                <td>${{ p.entry_price|floatformat:2 }}</td>
+                <td>${{ p.current_price|floatformat:2 }}</td>
+                <td>${{ p.market_value|floatformat:2 }}</td>
+                <td style="color:{% if p.profit_loss >= 0 %}green{% else %}red{% endif %}">
+                    ${{ p.profit_loss|floatformat:2 }}
+                </td>
+                <td style="color:{% if p.return_pct >= 0 %}green{% else %}red{% endif %}">
+                    {{ p.return_pct|floatformat:2 }}%
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">No open positions.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+<div class="panel" style="margin-top:20px">
+    <h2>Order History</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Symbol</th>
+                <th>Side</th>
+                <th>Amount</th>
+                <th>Filled Shares</th>
+                <th>Execution Price</th>
+                <th>Status</th>
+                <th>Submitted</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td><strong>{{ o.symbol }}</strong></td>
+                <td>{{ o.side|upper }}</td>
+                <td>${{ o.notional|floatformat:2 }}</td>
+                <td>{{ o.filled_qty|floatformat:6 }}</td>
+                <td>{{ o.filled_price|floatformat:2 }}</td>
+                <td style="color:{% if o.status == 'filled' %}green{% else %}#64748b{% endif %}">
+                    {{ o.status|upper }}
+                </td>
+                <td>{{ o.submitted_at|date:"M d, Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">No orders.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

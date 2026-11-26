@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Strategies | QuantLab{% endblock %}
+
+{% block content %}
+
+<h1>Trading Strategies</h1>
+{% include "dashboard/strategy_nav.html" %}
+<p class="muted">Quantitative strategy library</p>
+
+<div class="panel">
+    <h2>Multi-Horizon Momentum</h2>
+    <p style="color:green">Implemented</p>
+
+    <p>Ranks securities using weighted historical returns
+       across four trading horizons.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Momentum Indicator</th>
+                <th>Weight</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for indicator, weight in weights.items %}
+            <tr>
+                <td>{{ indicator }}</td>
+                <td>{{ weight }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Strategy Configuration</h3>
+
+    <table>
+        <tr><td>Portfolio size</td><td>10 securities</td></tr>
+        <tr><td>Allocation</td><td>Equal weight</td></tr>
+        <tr><td>Direction</td><td>Long only</td></tr>
+        <tr><td>Selection</td><td>Positive momentum</td></tr>
+        <tr><td>Backtest rebalancing</td><td>Monthly</td></tr>
+        <tr><td>Paper trading budget</td><td>$1,000</td></tr>
+        <tr><td>Benchmark</td><td>SPY</td></tr>
+        <tr><td>Transaction cost assumption</td><td>0.1% per side</td></tr>
+    </table>
+
+    <p class="muted">
+        Monthly rebalancing is implemented in the backtest.
+        Automated portfolio rebalancing and sell execution
+        are not yet implemented for paper trading.
+    </p>
+
+
+</div>
+
+{% endblock %}

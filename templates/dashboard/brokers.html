@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Brokers | QuantLab{% endblock %}
+
+{% block content %}
+
+<h1>Broker Connections</h1>
+<p class="muted">Broker integration and account monitoring</p>
+
+<div class="panel">
+    <h2>Alpaca Markets</h2>
+
+    {% if connected %}
+    <p style="color:green">● Connected</p>
+
+    <div class="metrics">
+        <div class="panel">
+            <div class="label">Account Equity</div>
+            <div class="value">${{ account.equity|floatformat:"2g" }}</div>
+        </div>
+        <div class="panel">
+            <div class="label">Available Cash</div>
+            <div class="value">${{ account.cash|floatformat:"2g" }}</div>
+        </div>
+        <div class="panel">
+            <div class="label">Buying Power</div>
+            <div class="value">${{ account.buying_power|floatformat:"2g" }}</div>
+        </div>
+    </div>
+
+    {% else %}
+    <p style="color:red">● Disconnected</p>
+    <p>Check your Alpaca credentials and network connection.</p>
+    {% endif %}
+
+    <p style="margin-top:24px">
+    <a href="/trade/" style="background:#17365d;color:white;padding:12px 24px;border-radius:5px;text-decoration:none">
+        Place Paper Order
+    </a>
+    </p>
+    <h3>Broker Configuration</h3>
+
+    <table>
+        <tr><td>Broker</td><td>Alpaca Markets</td></tr>
+        <tr><td>Environment</td><td>Paper Trading</td></tr>
+        <tr><td>Market Data Feed</td><td>IEX</td></tr>
+        <tr><td>Asset Class</td><td>US Equities</td></tr>
+        <tr><td>Fractional Orders</td><td>Supported for eligible securities</td></tr>
+        <tr><td>Live Trading</td><td>Disabled</td></tr>
+        <tr><td>Credential Storage</td><td>Local environment variables</td></tr>
+    </table>
+
+    <p style="margin-top:24px">
+        <a href="https://app.alpaca.markets/" target="_blank" rel="noopener noreferrer">
+            Open Alpaca Dashboard
+        </a>
+        &nbsp; | &nbsp;
+        <a href="/portfolios/">View Portfolio</a>
+    </p>
+</div>
+
+<div class="panel" style="margin-top:20px">
+    <h2>Webull</h2>
+
+    {% if webull_connected %}
+    <p style="color:green">● Connected</p>
+
+    <div class="metrics">
+        <div class="panel">
+            <div class="label">Account Equity</div>
+            <div class="value">${{ webull.equity|floatformat:"2g" }}</div>
+        </div>
+
+        <div class="panel">
+            <div class="label">Available Cash</div>
+            <div class="value">${{ webull.cash|floatformat:"2g" }}</div>
+        </div>
+
+        <div class="panel">
+            <div class="label">Buying Power</div>
+            <div class="value">${{ webull.buying_power|floatformat:"2g" }}</div>
+        </div>
+
+        <div class="panel">
+            <div class="label">Settled Cash</div>
+            <div class="value">${{ webull.settled_cash|floatformat:"2g" }}</div>
+        </div>
+    </div>
+
+    {% else %}
+    <p style="color:red">● Disconnected</p>
+    {% endif %}
+
+    <h3>Broker Configuration</h3>
+
+    <table>
+        <tr><td>Broker</td><td>Webull</td></tr>
+        <tr><td>Environment</td><td>Sandbox</td></tr>
+        <tr><td>Account Type</td><td>Individual Cash</td></tr>
+        <tr><td>Asset Class</td><td>US Equities</td></tr>
+        <tr><td>Active Positions</td><td>{{ webull.positions }}</td></tr>
+        <tr><td>Order Execution</td><td>Not enabled</td></tr>
+        <tr><td>Live Trading</td><td>Disabled</td></tr>
+        <tr><td>Credential Storage</td><td>Local environment variables</td></tr>
+    </table>
+
+</div>
+
+{% endblock %}

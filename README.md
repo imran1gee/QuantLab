@@ -1,0 +1,231 @@
+# QuantLab
+
+### Quantitative Research & Multi-Broker Paper Trading Platform
+
+![Python](https://img.shields.io/badge/Python-3-blue)
+![Django](https://img.shields.io/badge/Framework-Django-green)
+![Alpaca](https://img.shields.io/badge/Broker-Alpaca-orange)
+![Webull](https://img.shields.io/badge/Broker-Webull-blue)
+![Trading](https://img.shields.io/badge/Trading-Paper%20Only-brightgreen)
+![Status](https://img.shields.io/badge/Status-Research%20Prototype-yellow)
+
+## Overview
+
+QuantLab is a Python-based quantitative research and
+paper-trading platform designed to integrate financial
+market analysis, systematic stock selection, historical
+backtesting, portfolio monitoring, and multi-broker
+order management within a unified web application.
+
+## Features
+
+- Market overview and technical indicators
+- US equity universe screening
+- Multi-horizon momentum stock rankings
+- Historical strategy backtesting
+- SPY benchmark comparison
+- Systematic trading signal generation
+- Portfolio and account monitoring
+- Alpaca paper-trading integration
+- Webull sandbox integration
+- Dollar-based and share-based order previews
+- Signed order confirmation
+- Duplicate-order protection
+- Broker-specific order validation
+
+## Application Architecture
+
+```mermaid
+flowchart TD
+    A[Market Data] --> B[Stock Screening]
+    B --> C[Momentum Ranking]
+    C --> D[Strategy Engine]
+    D --> E[Backtesting]
+    D --> F[Trading Signals]
+    F --> G[Order Validation]
+    G --> H[Alpaca Paper Trading]
+    I[Manual Trading] --> G
+    G --> J[Webull Sandbox]
+    H --> K[Portfolio Dashboard]
+    J --> K
+```
+
+## Quantitative Strategy
+
+The current strategy uses multi-horizon momentum
+to rank securities.
+
+| Trading Horizon | Weight |
+|---|---:|
+| 21 trading days | 25% |
+| 63 trading days | 25% |
+| 126 trading days | 25% |
+| 252 trading days | 25% |
+
+Momentum score:
+
+$$
+S_i = 0.25R_{21} + 0.25R_{63}
++ 0.25R_{126} + 0.25R_{252}
+$$
+
+### Portfolio Construction
+
+| Parameter | Configuration |
+|---|---|
+| Portfolio size | 10 securities |
+| Allocation | Equal weight |
+| Backtest rebalancing | Monthly |
+| Benchmark | SPY |
+| Transaction costs | 0.1% per side |
+
+## Preliminary Backtesting Results
+
+Backtest period: November 2021 to November 2026.
+
+Initial investment: $10,000.
+
+| Metric | Momentum | SPY |
+|---|---:|---:|
+| Final portfolio value | $123,857 | $15,500 |
+| Total return | 1,138.58% | 55.00% |
+| Annualized return | 65.43% | 9.16% |
+| Annualized volatility | 45.96% | 17.34% |
+| Sharpe ratio | 1.331 | 0.594 |
+| Maximum drawdown | 50.50% | 25.38% |
+
+These are exploratory, historical research results.
+The security universe was selected using recent market
+information, introducing selection and survivorship bias.
+The results do not establish future profitability.
+
+## Broker Integration
+
+| Feature | Alpaca | Webull |
+|---|---|---|
+| Account monitoring | Verified | Verified |
+| Portfolio API | Verified | Verified |
+| Order history API | Verified | Verified |
+| Dollar-based buy preview | Supported | Verified |
+| Share-based limit buy | Implemented | Implemented |
+| Buy submission | Implemented | Implemented |
+| Sell submission | Implemented | Pending |
+| Strategy execution | Pilot implementation | Pending |
+| Live trading | Disabled | Disabled |
+
+Actual application-level order execution and fill
+handling require further testing.
+
+## Technology Stack
+
+- Python
+- Django
+- HTML, CSS and JavaScript
+- NumPy and pandas
+- SQLite
+- Chart.js
+- Alpaca API
+- Webull OpenAPI
+
+## Project Structure
+
+```text
+QuantLab/
+├── brokers/       # Broker integrations and execution
+├── config/        # Django configuration
+├── dashboard/     # Application views
+├── portfolio/     # Security and portfolio models
+├── strategies/    # Quantitative research and signals
+├── templates/     # Web interface
+├── manage.py
+├── requirements.txt
+└── README.md
+```
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/imran1gee/QuantLab.git
+cd QuantLab
+```
+
+Create a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Configure credentials:
+
+```bash
+cp .env.example .env
+```
+
+Populate the environment file with your own paper-trading
+credentials. Never publish your API keys.
+
+Initialize the application:
+
+```bash
+python manage.py migrate
+python manage.py sync_universe
+python manage.py update_rankings
+```
+
+Generate backtesting results:
+
+```bash
+python -m strategies.download_history
+python -m strategies.backtest
+```
+
+Launch the application:
+
+```bash
+python manage.py runserver 127.0.0.1:8000
+```
+
+Open http://127.0.0.1:8000 in your browser.
+
+## Security and Limitations
+
+- Paper trading and sandbox use only.
+- API credentials must remain in local environment files.
+- No production-grade authentication or authorization.
+- Not intended for public internet deployment as-is.
+- Alpaca IEX data does not represent consolidated market volume.
+- Historical results are subject to selection bias.
+- Dividends and market slippage are not fully modeled.
+- Automated portfolio rebalancing is not yet implemented.
+- Webull sell execution requires further development.
+
+## Roadmap
+
+- Intraday quantitative strategies
+- Volatility-adjusted position sizing
+- Stop-loss and risk management
+- Machine-learning-based signal generation
+- Multi-broker automated execution
+- Walk-forward strategy validation
+- Interactive strategy configuration
+- Public demonstration environment with simulated data
+
+## Author
+
+**Muhammad Imran, PhD**
+
+Computational Physics | Quantitative Research |
+Scientific Computing | Algorithmic Trading
+
+- Website: https://imran1gee.github.io
+- GitHub: https://github.com/imran1gee
+
+## Disclaimer
+
+This software is intended for quantitative research and
+educational purposes. It is not financial advice and
+does not guarantee investment performance.

@@ -1,0 +1,44 @@
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 24px">
+
+
+    <a href="/strategies/"
+       class="strategy-tab {% if request.path == '/strategies/' %}active{% endif %}">
+        Strategies
+    </a>
+
+    <a href="/rankings/"
+       class="strategy-tab {% if request.path == '/rankings/' %}active{% endif %}">
+        Stock Rankings
+    </a>
+
+    <a href="/backtesting/"
+       class="strategy-tab {% if request.path == '/backtesting/' %}active{% endif %}">
+        Backtesting
+    </a>
+
+    <a href="/signals/"
+       class="strategy-tab {% if request.path == '/signals/' %}active{% endif %}">
+        Trading Signals
+    </a>
+
+</div>
+
+<style>
+.strategy-tab {
+    padding:10px 20px;
+    border:1px solid #17365d;
+    border-radius:5px;
+    color:#17365d;
+    background:white;
+    text-decoration:none;
+    font-weight:500;
+}
+.strategy-tab:hover {
+    background:#eaf0f7;
+}
+.strategy-tab.active {
+    background:#17365d;
+    color:white;
+}
+</style>

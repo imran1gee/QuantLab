@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Trading Signals | QuantLab{% endblock %}
+
+{% block content %}
+
+<h1>Trading Signals</h1>
+{% include "dashboard/strategy_nav.html" %}
+<p class="muted">Momentum Strategy | Paper Trading | Preview Only</p>
+
+{% if error %}
+<p style="color:red">{{ error }}</p>
+{% else %}
+
+
+<form method="post" action="/execute/"
+      style="margin:20px 0"
+      onsubmit="return confirm('Submit up to $1,000 in Alpaca PAPER orders?')">
+    {% csrf_token %}
+    <input type="hidden" name="confirm" value="yes">
+    <button type="submit"
+            style="background:#17365d;color:white;
+                   padding:12px 20px;border:0;
+                   border-radius:5px;cursor:pointer">
+        Execute Paper Trades
+    </button>
+</form>
+<div class="metrics">
+    <div class="panel">
+        <div class="label">Strategy Budget</div>
+        <div class="value">${{ budget|floatformat:"2g" }}</div>
+    </div>
+    <div class="panel">
+        <div class="label">Proposed Investment</div>
+        <div class="value">${{ total_allocation|floatformat:"2g" }}</div>
+    </div>
+    <div class="panel">
+        <div class="label">Buy Signals</div>
+        <div class="value" style="color:green">{{ buy_count }}</div>
+    </div>
+    <div class="panel">
+        <div class="label">Hold Signals</div>
+        <div class="value">{{ hold_count }}</div>
+    </div>
+</div>
+
+<div class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Symbol</th>
+                <th>Reference Price</th>
+                <th>Momentum Score</th>
+                <th>Signal</th>
+                <th>Allocation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in signals %}
+            <tr>
+                <td>{{ s.rank }}</td>
+                <td><strong>{{ s.symbol }}</strong></td>
+                <td>${{ s.price|floatformat:2 }}</td>
+                <td>{{ s.score|floatformat:2 }}%</td>
+                <td style="font-weight:bold;color:{% if s.action == 'BUY' %}green{% else %}#64748b{% endif %}">
+                    {{ s.action }}
+                </td>
+                <td>${{ s.allocation|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No eligible trading signals.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endif %}
+{% endblock %}

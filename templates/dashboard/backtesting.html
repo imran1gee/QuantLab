@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Backtesting | QuantLab{% endblock %}
+
+{% block content %}
+
+<h1>Strategy Backtesting</h1>
+{% include "dashboard/strategy_nav.html" %}
+
+{% if error %}
+<p>{{ error }}</p>
+{% else %}
+
+<p class="muted">
+    Momentum Strategy | Monthly Rebalancing |
+    {{ result.start }} to {{ result.end }}
+</p>
+
+<div class="metrics">
+    <div class="panel">
+        <div class="label">Initial Capital</div>
+        <div class="value">${{ result.initial_capital|floatformat:"2g" }}</div>
+    </div>
+    <div class="panel">
+        <div class="label">Final Portfolio Value</div>
+        <div class="value">${{ result.strategy.final_value|floatformat:"2g" }}</div>
+    </div>
+    <div class="panel">
+        <div class="label">Total Return</div>
+        <div class="value" style="color:green">
+            {{ result.strategy.total_return|floatformat:2 }}%
+        </div>
+    </div>
+    <div class="panel">
+        <div class="label">Sharpe Ratio</div>
+        <div class="value">{{ result.strategy.sharpe|floatformat:3 }}</div>
+    </div>
+</div>
+
+<div class="panel" style="margin-top:20px">
+    <h2>Portfolio Performance</h2>
+    <div style="height:350px">
+        <canvas id="equityChart"></canvas>
+    </div>
+</div>
+
+<div class="panel" style="margin-top:20px">
+    <h2>Performance Comparison</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Momentum Strategy</th>
+                <th>SPY Benchmark</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Final Value</td>
+                <td>${{ result.strategy.final_value|floatformat:"2g" }}</td>
+                <td>${{ result.benchmark.final_value|floatformat:"2g" }}</td>
+            </tr>
+            <tr>
+                <td>Total Return</td>
+                <td>{{ result.strategy.total_return|floatformat:2 }}%</td>
+                <td>{{ result.benchmark.total_return|floatformat:2 }}%</td>
+            </tr>
+            <tr>
+                <td>Annualized Return</td>
+                <td>{{ result.strategy.annual_return|floatformat:2 }}%</td>
+                <td>{{ result.benchmark.annual_return|floatformat:2 }}%</td>
+            </tr>
+            <tr>
+                <td>Volatility</td>
+                <td>{{ result.strategy.volatility|floatformat:2 }}%</td>
+                <td>{{ result.benchmark.volatility|floatformat:2 }}%</td>
+            </tr>
+            <tr>
+                <td>Sharpe Ratio</td>
+                <td>{{ result.strategy.sharpe|floatformat:3 }}</td>
+                <td>{{ result.benchmark.sharpe|floatformat:3 }}</td>
+            </tr>
+            <tr>
+                <td>Maximum Drawdown</td>
+                <td>{{ result.strategy.max_drawdown|floatformat:2 }}%</td>
+                <td>{{ result.benchmark.max_drawdown|floatformat:2 }}%</td>
+            </tr>
+            <tr>
+                <td>Alpha</td>
+                <td>{{ result.alpha|floatformat:2 }}%</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>Beta</td>
+                <td>{{ result.beta|floatformat:3 }}</td>
+                <td>1.000</td>
+            </tr>
+            <tr>
+                <td>Transactions</td>
+                <td>{{ result.trades }}</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td>Transaction Costs</td>
+                <td>${{ result.transaction_costs|floatformat:"2g" }}</td>
+                <td>—</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<p class="muted">
+    Research backtest using the current screened universe.
+    Subject to selection and survivorship bias.
+    Dividends and additional slippage excluded.
+    Past performance does not guarantee future returns.
+</p>
+
+{{ result|json_script:"backtest-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8"></script>
+
+<script>
+const r = JSON.parse(
+    document.getElementById("backtest-data").textContent
+);
+
+new Chart(document.getElementById("equityChart"), {
+    type: "line",
+    data: {
+        labels: r.dates,
+        datasets: [
+            {
+                label: "Momentum Strategy",
+                data: r.strategy_equity,
+                borderColor: "#15803d",
+                borderWidth: 2,
+                pointRadius: 0
+            },
+            {
+                label: "SPY Benchmark",
+                data: r.benchmark_equity,
+                borderColor: "#2563eb",
+                borderWidth: 2,
+                pointRadius: 0
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+            mode: "index",
+            intersect: false
+        },
+        scales: {
+            x: {
+                ticks: {maxTicksLimit: 8}
+            },
+            y: {
+                ticks: {
+                    callback: value => "$" + value.toLocaleString()
+                }
+            }
+        }
+    }
+});
+</script>
+
+{% endif %}
+{% endblock %}

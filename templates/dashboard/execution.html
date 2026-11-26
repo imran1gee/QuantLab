@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Paper Execution Results</h1>
+
+{% if error %}
+<p style="color:red">{{ error }}</p>
+{% else %}
+<div class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Symbol</th>
+                <th>Status</th>
+                <th>Filled Shares</th>
+                <th>Order ID</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+            <tr>
+                <td>{{ r.symbol }}</td>
+                <td>{{ r.status }}</td>
+                <td>{{ r.filled_qty }}</td>
+                <td>{{ r.order_id }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<p><a href="/portfolios/">View Portfolio and Orders</a></p>
+<p><a href="/signals/">Return to Trading Signals</a></p>
+
+{% endblock %}

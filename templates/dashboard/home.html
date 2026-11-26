@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Market Overview | QuantLab{% endblock %}
+
+{% block content %}
+
+<h1>Market Overview</h1>
+<h2>Alpaca Paper Account</h2>
+    {% if connected %}
+    <p style="color:green;">● Alpaca Paper Trading Connected</p>
+    {% else %}
+    <p style="color:red;">● {{ error }}</p>
+    {% endif %}
+
+<div class="metrics">
+    <div class="panel">
+        <div class="label">Portfolio Value</div>
+        <div class="value">{% if connected %}${{ equity|floatformat:"2g" }}{% else %}--{% endif %}</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Available Cash</div>
+        <div class="value">{% if connected %}${{ cash|floatformat:"2g" }}{% else %}--{% endif %}</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Daily Return</div>
+        <div class="value">{% if connected %}{{ daily_return|floatformat:2|default_if_none:"N/A" }}%{% else %}--{% endif %}</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Active Positions</div>
+        <div class="value">{% if connected %}{{ active_positions }}{% else %}--{% endif %}</div>
+    </div>
+</div>
+
+
+<h2>Webull Sandbox Account</h2>
+
+{% if webull.connected %}
+<p style="color:green">● Webull Connected</p>
+
+<div class="metrics">
+    <div class="panel">
+        <div class="label">Portfolio Value</div>
+        <div class="value">${{ webull.equity|floatformat:"2g" }}</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Available Cash</div>
+        <div class="value">${{ webull.cash|floatformat:"2g" }}</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Daily Profit / Loss</div>
+        <div class="value">${{ webull.day_profit_loss|floatformat:"2g" }}</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Active Positions</div>
+        <div class="value">{{ webull.active_positions }}</div>
+    </div>
+</div>
+
+{% else %}
+<p style="color:red">● Webull Disconnected</p>
+{% endif %}
+
+<div class="panel">
+    <h2>Market Watchlist</h2>
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Symbol</th>
+            <th>Close Price</th>
+            <th>Daily Return</th>
+            <th>Volume</th>
+            <th>Avg Volume (20D)</th>
+            <th>ATR (14D)</th>
+            <th>1M Return</th>
+            <th>3M Return</th>
+            <th>6M Return</th>
+            <th>12M Return</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for stock in watchlist %}
+        <tr>
+            <td><strong>{{ stock.symbol }}</strong></td>
+            <td>${{ stock.price|floatformat:2 }}</td>
+            <td style="color:{% if stock.daily_return > 0 %}#15803d{% elif stock.daily_return < 0 %}#dc2626{% else %}#475569{% endif %}">{{ stock.daily_return|floatformat:2 }}%</td>
+            <td>{{ stock.volume|floatformat:"0g" }}</td>
+            <td>{{ stock.avg_volume|floatformat:"0g" }}</td>
+            <td>${{ stock.atr|floatformat:2 }}</td>
+            <td style="color:{% if stock.momentum_21 > 0 %}#15803d{% elif stock.momentum_21 < 0 %}#dc2626{% else %}#475569{% endif %}">{{ stock.momentum_21|floatformat:2 }}%</td>
+            <td style="color:{% if stock.momentum_63 > 0 %}#15803d{% elif stock.momentum_63 < 0 %}#dc2626{% else %}#475569{% endif %}">{{ stock.momentum_63|floatformat:2 }}%</td>
+            <td style="color:{% if stock.momentum_126 > 0 %}#15803d{% elif stock.momentum_126 < 0 %}#dc2626{% else %}#475569{% endif %}">{{ stock.momentum_126|floatformat:2 }}%</td>
+            <td style="color:{% if stock.momentum_252 > 0 %}#15803d{% elif stock.momentum_252 < 0 %}#dc2626{% else %}#475569{% endif %}">{{ stock.momentum_252|floatformat:2 }}%</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="10">Market data unavailable.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if watchlist %}
+<p class="muted">
+    Data: Alpaca IEX | Latest daily bar:
+    {{ watchlist.0.date|date:"M d, Y" }}
+</p>
+{% endif %}
+
+</div>
+
+{% endblock %}

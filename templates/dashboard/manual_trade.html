@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Manual Trading | QuantLab{% endblock %}
+
+{% block content %}
+
+<h1>Manual Trading</h1>
+
+<p style="color:green">Paper Trading Only</p>
+
+{% if error %}
+<div class="panel" style="color:red">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if result %}
+<div class="panel">
+    <h2>Order Submitted</h2>
+    <p>Symbol: {{ result.symbol }}</p>
+    <p>Order ID: {{ result.order_id }}</p>
+    <p>Status: {{ result.status }}</p>
+    <p>Filled quantity: {{ result.filled_qty }}</p>
+    <a href="/portfolios/">View Orders and Positions</a>
+</div>
+{% endif %}
+
+{% if preview %}
+<div class="panel">
+    <h2>Confirm Paper Order</h2>
+
+    <table>
+        {% for key, value in preview.items %}
+        <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+        {% endfor %}
+    </table>
+
+    <p class="muted">
+        Preview expires after five minutes.
+        Market execution prices are not guaranteed.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="confirm">
+        <input type="hidden" name="token" value="{{ token }}">
+
+        <button type="submit"
+            style="background:#15803d;color:white;padding:12px 24px;border:0;border-radius:5px">
+            Confirm Paper Order
+        </button>
+
+        <a href="/trade/">Cancel</a>
+    </form>
+</div>
+
+{% else %}
+
+<div class="panel" style="max-width:650px">
+
+    <h2>Place Order</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="preview">
+
+        <table>
+            <tr>
+                <td>Broker</td>
+                <td>
+                    <select name="broker">
+                        <option value="alpaca">Alpaca</option>
+                        <option value="webull">Webull</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td>Stock Symbol</td>
+                <td>
+                    <input name="symbol" placeholder="AAPL"
+                        required style="text-transform:uppercase">
+                </td>
+            </tr>
+            <tr>
+                <td>Side</td>
+                <td>
+                    <select name="side">
+                        <option value="buy">Buy</option>
+                        <option value="sell">Sell</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td>Order Type</td>
+                <td>
+                    <select name="order_type">
+                        <option value="market">Market</option>
+                        <option value="limit">Limit</option>
+                        <option value="stop">Stop</option>
+                        <option value="stop_limit">Stop Limit</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td>Quantity Method</td>
+                <td>
+                    <select name="method">
+                        <option value="dollars">Dollar Amount</option>
+                        <option value="shares">Shares</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td>Amount</td>
+                <td>
+                    <input type="number" name="amount"
+                        min="0.000000001" step="any"
+                        value="100" required>
+                </td>
+            </tr>
+            <tr>
+                <td>Limit Price ($)</td>
+                <td>
+                    <input type="number" name="limit_price"
+                        min="0" step="any">
+                </td>
+            </tr>
+            <tr>
+                <td>Stop Price ($)</td>
+                <td>
+                    <input type="number" name="stop_price"
+                        min="0" step="any">
+                </td>
+            </tr>
+        </table>
+
+        <p class="muted">
+            Market buys use dollar amounts.
+            Limit buys and sells use share quantities.
+            Stop orders are supported for sells.
+            All orders use DAY duration.
+        </p>
+
+        <button type="submit"
+            style="background:#17365d;color:white;padding:12px 24px;border:0;border-radius:5px">
+            Preview Order
+        </button>
+    </form>
+</div>
+
+{% endif %}
+
+<p><a href="/brokers/">Return to Brokers</a></p>
+
+
+<script>
+(() => {
+    const field = name => document.querySelector(`[name="${name}"]`);
+
+    const broker = field("broker");
+    if (!broker) return;
+
+    const side = field("side");
+    const type = field("order_type");
+    const method = field("method");
+    const amount = field("amount");
+    const limit = field("limit_price");
+    const stop = field("stop_price");
+
+    function update() {
+        const webull = broker.value === "webull";
+
+        side.querySelector('[value="sell"]').disabled = webull;
+
+        if (webull) side.value = "buy";
+
+        for (const option of type.options) {
+            option.disabled = webull
+                ? !["market", "limit"].includes(option.value)
+                : side.value === "buy" && option.value === "stop";
+        }
+
+        if (type.selectedOptions[0].disabled) {
+            type.value = "market";
+        }
+
+        const dollars =
+            side.value === "buy" && type.value === "market";
+
+        const previous = method.value;
+        method.value = dollars ? "dollars" : "shares";
+
+        for (const option of method.options) {
+            option.disabled = option.value !== method.value;
+        }
+
+        if (previous !== method.value) {
+            amount.value = dollars ? "100" : "1";
+        }
+
+        const needsLimit =
+            ["limit", "stop_limit"].includes(type.value);
+
+        const needsStop =
+            ["stop", "stop_limit"].includes(type.value);
+
+        limit.closest("tr").hidden = !needsLimit;
+        stop.closest("tr").hidden = !needsStop;
+
+        limit.disabled = !needsLimit;
+        stop.disabled = !needsStop;
+
+        limit.required = needsLimit;
+        stop.required = needsStop;
+
+        amount.step = dollars ? "0.01" :
+            type.value === "market" ? "0.000000001" : "1";
+
+        amount.min = amount.step;
+
+        amount.closest("tr").cells[0].textContent =
+            dollars ? "Investment Amount ($)" : "Number of Shares";
+    }
+
+    [broker, side, type].forEach(
+        element => element.addEventListener("change", update)
+    );
+
+    update();
+})();
+</script>
+{% endblock %}
