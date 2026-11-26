@@ -9,13 +9,13 @@
 ### Quantitative Research & Multi-Broker Paper Trading Platform
 
 
-## Overview
+## Motivation
 
-QuantLab is a Python-based quantitative research and
-paper-trading platform designed to integrate financial
-market analysis, systematic stock selection, historical
-backtesting, portfolio monitoring, and multi-broker
-order management within a unified web application.
+I developed QuantLab to experiment with real-world financial market data and investigate how different trading strategies perform under changing market conditions.
+
+The platform allows me to develop, backtest, and evaluate quantitative trading models, analyze their risk and return characteristics, and test their performance through paper trading using Alpaca and Webull APIs.
+
+My objective is to bridge mathematical modeling, statistical analysis, and practical algorithmic trading within a single research environment.
 
 ## Features
 
