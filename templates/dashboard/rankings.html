@@ -11,6 +11,61 @@
     Equal-weighted momentum across 21, 63, 126 and 252 trading days.
 </p>
 
+<div class="panel" style="margin-bottom:15px;display:flex;align-items:center;gap:15px;flex-wrap:wrap">
+    <button id="sync-btn" type="button"
+            style="padding:9px 18px;border:0;border-radius:5px;background:#17365d;color:#fff;font-weight:600;cursor:pointer">
+        Sync market data
+    </button>
+    <progress id="sync-bar" value="0" max="1" style="display:none;width:180px"></progress>
+    <span id="sync-msg" class="muted"></span>
+    <input type="hidden" id="csrf" value="{{ csrf_token }}">
+</div>
+
+<script>
+(function () {
+    const btn = document.getElementById("sync-btn");
+    const bar = document.getElementById("sync-bar");
+    const msg = document.getElementById("sync-msg");
+    const csrf = document.getElementById("csrf").value;
+    let timer = null, wasRunning = false;
+
+    function render(s) {
+        const running = s.status === "running";
+        btn.disabled = running;
+        btn.style.opacity = running ? 0.6 : 1;
+        bar.style.display = running ? "inline-block" : "none";
+        bar.max = Math.max(s.total, 1);
+        bar.value = s.done;
+
+        let text = s.message || "";
+        if (running) text = (s.message || "Working") + " (" + s.done + "/" + s.total + ")";
+        else if (s.last_sync) {
+            text = "Last synced " + new Date(s.last_sync).toLocaleString() + " | " + text;
+        }
+        msg.textContent = text;
+        msg.style.color = s.status === "error" ? "#dc2626" : "";
+
+        if (running) { wasRunning = true; if (!timer) timer = setInterval(poll, 1000); }
+        else {
+            if (timer) { clearInterval(timer); timer = null; }
+            if (wasRunning && s.status === "idle") location.reload();
+        }
+    }
+
+    function poll() {
+        fetch("/sync/status/").then(r => r.json()).then(render).catch(() => {});
+    }
+
+    btn.addEventListener("click", function () {
+        btn.disabled = true;
+        fetch("/sync/start/", {method: "POST", headers: {"X-CSRFToken": csrf}})
+            .then(r => r.json()).then(poll);
+    });
+
+    poll();
+})();
+</script>
+
 <div class="panel">
     <table>
         <thead>
@@ -51,7 +106,7 @@
 </div>
 
 <p class="muted">
-    Stocks ranked: {{ rankings|length }} | Source: Alpaca IEX
+    Stocks ranked: {{ rankings|length }} | Prices as of {{ as_of|default:"n/a" }} | Source: Alpaca IEX
 </p>
 
 {% endblock %}
