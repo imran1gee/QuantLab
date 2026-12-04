@@ -17,7 +17,6 @@ What one sync does
 
 Nothing is ever trimmed. Only a split replaces a symbol's own history.
 """
-import fcntl
 import json
 import logging
 import threading
@@ -32,6 +31,7 @@ from django.db import connection, transaction
 from django.db.models import Max
 from django.utils import timezone
 
+from portfolio import filelock
 from portfolio.models import MissingDay, PriceBar, SyncState
 
 logger = logging.getLogger(__name__)
@@ -289,11 +289,8 @@ def write_rankings(symbols):
 
 def run_sync(source=None):
     DATA_DIR.mkdir(exist_ok=True)
-    lock = open(LOCK_FILE, "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        lock.close()
+    lock = filelock.try_lock(LOCK_FILE)
+    if lock is None:
         raise SyncBusy("Another sync is already running.")
 
     try:
@@ -305,8 +302,7 @@ def run_sync(source=None):
         _set_state(status=SyncState.ERROR, message=f"Sync failed: {e}")
         raise
     finally:
-        fcntl.flock(lock, fcntl.LOCK_UN)
-        lock.close()
+        filelock.unlock(lock)
 
 
 def _run_sync(source):
@@ -515,16 +511,7 @@ def is_running():
 
 
 def _lock_is_free():
-    DATA_DIR.mkdir(exist_ok=True)
-    f = open(LOCK_FILE, "w")
-    try:
-        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        fcntl.flock(f, fcntl.LOCK_UN)
-        return True
-    except BlockingIOError:
-        return False
-    finally:
-        f.close()
+    return not filelock.is_locked(LOCK_FILE)
 
 
 def _worker():

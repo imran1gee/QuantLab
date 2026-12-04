@@ -70,7 +70,7 @@
                 <td>
                     <select name="broker">
                         <option value="alpaca">Alpaca</option>
-                        <option value="webull">Webull</option>
+                        {% if user.is_superuser %}<option value="webull">Webull</option>{% endif %}
                     </select>
                 </td>
             </tr>
@@ -170,14 +170,8 @@
     function update() {
         const webull = broker.value === "webull";
 
-        side.querySelector('[value="sell"]').disabled = webull;
-
-        if (webull) side.value = "buy";
-
         for (const option of type.options) {
-            option.disabled = webull
-                ? !["market", "limit"].includes(option.value)
-                : side.value === "buy" && option.value === "stop";
+            option.disabled = side.value === "buy" && option.value === "stop";
         }
 
         if (type.selectedOptions[0].disabled) {
@@ -214,7 +208,8 @@
         stop.required = needsStop;
 
         amount.step = dollars ? "0.01" :
-            type.value === "market" ? "0.000000001" : "1";
+            type.value === "market"
+                ? (webull ? "0.0001" : "0.000000001") : "1";
 
         amount.min = amount.step;
 

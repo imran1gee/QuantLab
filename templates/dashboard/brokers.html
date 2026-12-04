@@ -50,15 +50,9 @@
         <tr><td>Credential Storage</td><td>Local environment variables</td></tr>
     </table>
 
-    <p style="margin-top:24px">
-        <a href="https://app.alpaca.markets/" target="_blank" rel="noopener noreferrer">
-            Open Alpaca Dashboard
-        </a>
-        &nbsp; | &nbsp;
-        <a href="/portfolios/">View Portfolio</a>
-    </p>
 </div>
 
+{% if show_webull %}
 <div class="panel" style="margin-top:20px">
     <h2>Webull</h2>
 
@@ -99,11 +93,12 @@
         <tr><td>Account Type</td><td>Individual Cash</td></tr>
         <tr><td>Asset Class</td><td>US Equities</td></tr>
         <tr><td>Active Positions</td><td>{{ webull.positions }}</td></tr>
-        <tr><td>Order Execution</td><td>Not enabled</td></tr>
+        <tr><td>Order Execution</td><td>Paper orders enabled (buy, sell, market/limit/stop)</td></tr>
         <tr><td>Live Trading</td><td>Disabled</td></tr>
         <tr><td>Credential Storage</td><td>Local environment variables</td></tr>
     </table>
 
 </div>
+{% endif %}
 
 {% endblock %}

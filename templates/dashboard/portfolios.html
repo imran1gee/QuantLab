@@ -16,14 +16,14 @@
         Alpaca
     </a>
 
-    <a href="?broker=webull"
+    {% if can_webull %}<a href="?broker=webull"
        style="padding:10px 22px;border:1px solid #17365d;
        border-radius:5px;text-decoration:none;
        {% if selected_broker == 'webull' %}
        background:#17365d;color:white;
        {% endif %}">
         Webull
-    </a>
+    </a>{% endif %}
 </div>
 
 <p class="muted">
@@ -56,32 +56,22 @@
         <div class="label">Active Positions</div>
         <div class="value">{{ active_positions }}</div>
     </div>
+    <div class="panel">
+        <div class="label">Net Profit / Loss (open positions)</div>
+        <div class="value" style="color:{% if open_pl >= 0 %}green{% else %}red{% endif %}">
+            ${{ open_pl|floatformat:2 }}
+            <span style="font-size:14px">({{ open_pl_pct|floatformat:2 }}%)</span>
+        </div>
+    </div>
 </div>
 
 
-{% if selected_broker == "webull" %}
 
-<div class="panel">
-    <h2>Current Holdings</h2>
-    {% if positions %}
-        <p>{{ positions|length }} position(s).</p>
-        <p>Detailed position mapping pending verification.</p>
-    {% else %}
-        <p>No open positions.</p>
-    {% endif %}
-</div>
-
-<div class="panel" style="margin-top:20px">
-    <h2>Order History</h2>
-    <p>Historical orders returned: {{ orders|length }}</p>
-    <p>Open orders: {{ open_orders|length }}</p>
-    <p class="muted">Detailed order mapping pending verification.</p>
-</div>
-
-{% else %}
-
-<div class="panel">
-    <h2>Current Holdings</h2>
+<details class="panel">
+    <summary style="cursor:pointer;font-size:16px;font-weight:700">
+        Current Holdings ({{ positions|length }}) <span class="muted" style="font-weight:400">- click to show</span>
+    </summary>
+    <div style="height:10px"></div>
     <table>
         <thead>
             <tr>
@@ -116,11 +106,14 @@
             {% endfor %}
         </tbody>
     </table>
-</div>
+</details>
 
 
-<div class="panel" style="margin-top:20px">
-    <h2>Order History</h2>
+<details class="panel" style="margin-top:20px">
+    <summary style="cursor:pointer;font-size:16px;font-weight:700">
+        Order History ({{ orders|length }}) <span class="muted" style="font-weight:400">- click to show</span>
+    </summary>
+    <div style="height:10px"></div>
     <table>
         <thead>
             <tr>
@@ -153,7 +146,6 @@
             {% endfor %}
         </tbody>
     </table>
-</div>
-{% endif %}
+</details>
 {% endif %}
 {% endblock %}

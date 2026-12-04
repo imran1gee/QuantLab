@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}QuantLab{% endblock %}</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#17365d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="QuantLab">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="/pwa/icon-192.png">
 
     <style>
         * { box-sizing: border-box; }
@@ -88,6 +96,36 @@
         }
 
         .muted { color: #64748b; }
+
+        .spacer { flex: 1; }
+        nav .who { color: #64748b; font-size: 13px; }
+        nav form { margin: 0; }
+        nav button.link { background: none; border: 0; padding: 0; color: #475569;
+                          font: inherit; font-weight: 500; cursor: pointer; }
+        nav button.link:hover { color: #17365d; }
+        .flash { padding: 10px 14px; border-radius: 6px; margin: 0 0 14px; background: #eef6ff; }
+        .flash.error { background: #fdecea; color: #b42318; }
+        .card { max-width: 440px; margin: 40px auto; border: 1px solid #dce2e8; border-radius: 8px; padding: 26px; }
+        .card input { width: 100%; padding: 10px; margin: 4px 0 12px; font-size: 16px; }
+        .card button.primary, button.primary { padding: 11px 22px; background: #17365d; color: #fff;
+                                               border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; }
+        .errorlist { color: #b42318; list-style: none; padding: 0; margin: 0 0 8px; }
+
+        /* phones and small windows */
+        @media (max-width: 720px) {
+            nav { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; gap: 18px;
+                  padding: 12px 16px; -webkit-overflow-scrolling: touch; }
+            .brand { font-size: 17px; }
+            main { padding: 14px 12px; }
+            h1 { font-size: 20px; }
+            th, td { padding: 8px 6px; }
+            table { font-size: 12px; }
+            .panel, details, .card { overflow-x: auto; }
+            .metrics { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .value { font-size: 20px; }
+            input, select, button { font-size: 16px; }
+            .card { margin: 16px auto; padding: 18px; }
+        }
     </style>
 </head>
 
@@ -95,19 +133,29 @@
 
 <nav>
     <span class="brand">QUANT LAB</span>
+    {% if user.is_authenticated %}
     <a href="/">Market Overview</a>
-
     <a href="/strategies/">Trading Strategies</a>
-
-
     <a href="/portfolios/">Portfolios</a>
+    <a href="/daytrade/">Day Trading</a>
     <a href="/trade/">Manual Trading</a>
     <a href="/brokers/">Brokers</a>
+    <span class="spacer"></span>
+    <a href="/account/">{{ user.username }}</a>
+    <form method="post" action="/logout/">{% csrf_token %}<button class="link">Log out</button></form>
+    {% endif %}
 </nav>
 
 <main>
     {% block content %}{% endblock %}
 </main>
 
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(function () {});
+    });
+}
+</script>
 </body>
 </html>

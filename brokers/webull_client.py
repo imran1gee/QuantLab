@@ -11,6 +11,8 @@ load_dotenv(BASE_DIR / ".env")
 class WebullBroker:
 
     def __init__(self):
+        from brokers.context import require_owner
+        require_owner()                      # Webull uses the owner's keys only
         self.api = ApiClient(
             os.environ["WEBULL_APP_KEY"],
             os.environ["WEBULL_APP_SECRET"],

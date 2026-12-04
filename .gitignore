@@ -30,3 +30,8 @@ data/
 !.env.example
 
 Screenshot*.png
+
+daytrade/
+Alpaca.png
+Webull.png
+*.log.*

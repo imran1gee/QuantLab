@@ -9,12 +9,11 @@ load_dotenv(BASE_DIR / ".env")
 
 class AlpacaBroker:
 
-    def __init__(self):
-        self.client = TradingClient(
-            os.environ["ALPACA_API_KEY"],
-            os.environ["ALPACA_SECRET_KEY"],
-            paper=True
-        )
+    def __init__(self, api_key=None, secret_key=None):
+        if api_key is None:
+            from brokers.context import alpaca_credentials
+            api_key, secret_key = alpaca_credentials()
+        self.client = TradingClient(api_key, secret_key, paper=True)
 
     def account_summary(self):
         account = self.client.get_account()

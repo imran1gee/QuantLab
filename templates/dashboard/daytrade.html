@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Day Trading | QuantLab{% endblock %}
+{% block content %}
+
+<h1>Day Trading Experiment</h1>
+<p class="muted">
+  Paper only. Buys the top {{ cfg.top_n }} ranked stocks (${{ cfg.per_stock }} each) after the open,
+  sells {{ cfg.sell_minutes }} minutes before the close (or when you press Sell). Runs for {{ cfg.max_days }} trading days. Late start is fine.
+  Past the buy cutoff the day is skipped.
+</p>
+
+<div style="display:flex;gap:24px;align-items:center;margin:18px 0;flex-wrap:wrap">
+  <div>Status: <b>{% if cfg.enabled %}{% if running %}RUNNING{% else %}ENABLED (starting){% endif %}{% else %}OFF{% endif %}</b>
+      &nbsp;|&nbsp; Broker: <b>{{ cfg.broker|title }}</b>
+      &nbsp;|&nbsp; Days used: <b>{{ used }} / {{ cfg.max_days }}</b>
+      &nbsp;|&nbsp; Total P&amp;L: <b>${{ total_pnl|floatformat:4 }}</b></div>
+
+  {% if cfg.enabled %}
+  <form method="post" action="/daytrade/stop/">{% csrf_token %}
+    <button style="padding:9px 20px;background:#b42318;color:#fff;border:0;border-radius:5px">Stop</button>
+  </form>
+  {% else %}
+  <form method="post" action="/daytrade/start/"
+        onsubmit="return confirm('Start the paper day-trading run?')">{% csrf_token %}
+    <select name="broker" style="padding:8px">
+      <option value="alpaca" {% if cfg.broker == 'alpaca' %}selected{% endif %}>Alpaca</option>
+      {% if can_webull %}<option value="webull" {% if cfg.broker == 'webull' %}selected{% endif %}>Webull (unverified)</option>{% endif %}
+    </select>
+    <button style="padding:9px 20px;background:#17365d;color:#fff;border:0;border-radius:5px">Start</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if not has_keys %}<p class="flash error">Add your Alpaca paper keys on the <a href="/account/">Account page</a> before you can start.</p>{% endif %}
+{% if messages %}{% for m in messages %}<p style="padding:8px 12px;background:#eef6ff;border-radius:5px"><b>{{ m }}</b></p>{% endfor %}{% endif %}
+{% if cfg.message %}<p><b>{{ cfg.message }}</b></p>{% endif %}
+
+{% if active %}
+<div style="border:2px solid #17365d;border-radius:6px;padding:14px 18px;margin:18px 0">
+  <h2 style="margin:0 0 6px">Live today: {{ active.date }} &middot; {{ active.status|upper }}</h2>
+  <div class="muted">{{ active.message }}</div>
+  {% if live.error %}<p class="muted">Prices unavailable: {{ live.error }}</p>{% endif %}
+  <p style="font-size:18px">Profit/Loss now:
+    <b style="color:{% if live.total >= 0 %}#067647{% else %}#b42318{% endif %}">${{ live.total|floatformat:4 }}</b>
+    {% if not live.complete %}<span class="muted">(some prices missing)</span>{% endif %}</p>
+
+  {% if live.rows %}
+  <table style="width:100%;border-collapse:collapse">
+    <tr style="text-align:left"><th>Symbol</th><th>Qty held</th><th>Cost</th><th>Price</th><th>P&amp;L</th><th></th></tr>
+    {% for r in live.rows %}
+    <tr style="border-top:1px solid #eef1f6">
+      <td>{{ r.symbol }}</td>
+      <td>{{ r.qty|floatformat:4 }}</td>
+      <td>${{ r.cost|floatformat:2 }}</td>
+      <td>{% if r.price %}${{ r.price|floatformat:2 }}{% endif %}</td>
+      <td style="color:{% if r.pnl is not None and r.pnl >= 0 %}#067647{% else %}#b42318{% endif %}">
+        {% if r.pnl is not None %}${{ r.pnl|floatformat:4 }}{% else %}-{% endif %}</td>
+      <td>
+        {% if r.holding %}
+        <form method="post" action="/daytrade/action/" style="display:inline"
+              onsubmit="return confirm('Sell {{ r.symbol }} now?')">{% csrf_token %}
+          <input type="hidden" name="kind" value="sell_symbol"><input type="hidden" name="symbol" value="{{ r.symbol }}">
+          <button>Sell now</button></form>
+        {% else %}sold{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:14px;align-items:flex-end">
+    <form method="post" action="/daytrade/action/"
+          onsubmit="return confirm('Sell EVERYTHING this strategy holds now?')">{% csrf_token %}
+      <input type="hidden" name="kind" value="sell_all">
+      <button style="padding:9px 18px;background:#b42318;color:#fff;border:0;border-radius:5px">Sell all now</button>
+    </form>
+    <form method="post" action="/daytrade/action/">{% csrf_token %}
+      <input type="hidden" name="kind" value="buy_more">
+      Buy more: <input name="symbol" placeholder="SYMBOL" size="7" required style="padding:6px">
+      $<input name="amount" value="10" size="5" required style="padding:6px">
+      <button style="padding:7px 14px">Buy</button>
+      <span class="muted">${{ max_buy }} max, until sell time. Works for any stock.</span>
+    </form>
+  </div>
+
+  {% if requests %}
+  <div class="muted" style="margin-top:10px">Recent requests:
+    {% for r in requests %}<div>{{ r.kind }} {{ r.symbol }} {% if r.amount %}${{ r.amount }}{% endif %} &rarr; {{ r.status }} {{ r.note }}</div>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<form method="post" action="/daytrade/settings/" style="margin:14px 0">{% csrf_token %}
+  <b>Settings (future days):</b>
+  $ per stock <input name="per_stock" value="{{ cfg.per_stock }}" size="5" style="padding:5px">
+  stocks <input name="top_n" value="{{ cfg.top_n }}" size="3" style="padding:5px">
+  sell <input name="sell_minutes" value="{{ cfg.sell_minutes }}" size="3" style="padding:5px"> min before close
+  <button>Save</button>
+</form>
+
+<p class="muted">The app must stay running from the open until the close. If it restarts, the run
+resumes and never double-buys. Stop prevents new buys; anything already bought is still sold at sell time
+while the app is running, so check your broker if the app was off.</p>
+
+<h2 style="margin-top:26px">History</h2>
+{% for d in days %}
+<details style="margin:8px 0;border:1px solid #d6dde8;border-radius:6px;padding:10px 16px">
+  <summary style="cursor:pointer">
+    <b>{{ d.date }}</b> &middot; {{ d.status|upper }} &middot; {{ d.broker|title }}
+    {% if d.pnl is not None %}&middot; P&amp;L ${{ d.pnl|floatformat:4 }}{% endif %}
+    <span class="muted">&middot; {{ d.message }}</span>
+  </summary>
+  {% if d.orders.all %}
+  <table style="width:100%;margin-top:8px;border-collapse:collapse">
+    <tr style="text-align:left"><th>Rank</th><th>Symbol</th><th>Side</th><th>Status</th><th>Qty</th><th>Price</th><th>Note</th></tr>
+    {% for o in d.orders.all %}
+    <tr style="border-top:1px solid #eef1f6">
+      <td>{{ o.rank }}</td><td>{{ o.symbol }}</td><td>{{ o.side }}</td><td>{{ o.status }}</td>
+      <td>{{ o.filled_qty|floatformat:4 }}</td>
+      <td>{% if o.avg_price %}{{ o.avg_price|floatformat:2 }}{% endif %}</td>
+      <td class="muted">{{ o.note }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</details>
+{% empty %}
+<p class="muted">No days yet.</p>
+{% endfor %}
+
+{% if cfg.enabled or active %}<script>setTimeout(function(){var a=document.activeElement;if(!a||a.tagName!=='INPUT')location.reload()}, 15000);</script>{% endif %}
+{% endblock %}

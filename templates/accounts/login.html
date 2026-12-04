@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in | QuantLab{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Log in</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <label>Username</label>{{ form.username }}{{ form.username.errors }}
+    <label>Password</label>{{ form.password }}{{ form.password.errors }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="primary">Log in</button>
+  </form>
+  <p class="muted" style="margin-top:18px">New here? <a href="/register/">Create an account</a> (you need the class invite code).</p>
+  <p class="muted">Paper trading only. No real money.</p>
+</div>
+{% endblock %}

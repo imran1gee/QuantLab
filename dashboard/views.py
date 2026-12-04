@@ -28,6 +28,67 @@ def webull_context():
     }
 
 
+def _num(value, default=0.0):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def webull_positions(raw):
+    """Convert Webull positions to the same shape the Alpaca page uses."""
+    return [
+        {
+            "symbol": p.get("symbol", ""),
+            "quantity": _num(p.get("quantity")),
+            "entry_price": _num(p.get("cost_price")),
+            "current_price": _num(p.get("last_price")),
+            "market_value": _num(p.get("market_value")),
+            "profit_loss": _num(p.get("unrealized_profit_loss")),
+            "return_pct": _num(p.get("unrealized_profit_loss_rate")) * 100,
+        }
+        for p in raw
+    ]
+
+
+def webull_orders(raw):
+    """Flatten Webull order history into the same shape as Alpaca's."""
+    from datetime import datetime
+
+    rows = []
+    for group in raw:
+        for o in group.get("orders", []):
+            filled_qty = _num(o.get("filled_quantity"))
+            filled_price = _num(o.get("filled_price"))
+
+            submitted = None
+            stamp = o.get("place_time_at")
+            if stamp:
+                try:
+                    submitted = datetime.fromisoformat(
+                        stamp.replace("Z", "+00:00")
+                    )
+                except ValueError:
+                    submitted = None
+
+            rows.append({
+                "symbol": o.get("symbol", ""),
+                "side": (o.get("side") or "").lower(),
+                # Webull does not echo the dollar amount; use what filled.
+                "notional": filled_qty * filled_price,
+                "filled_qty": filled_qty,
+                "filled_price": filled_price,
+                "status": (o.get("status") or "").lower(),
+                "submitted_at": submitted,
+            })
+
+    rows.sort(
+        key=lambda r: r["submitted_at"].timestamp() if r["submitted_at"] else 0,
+        reverse=True,
+    )
+    return rows
+
+
 def home(request):
     context = {}
 
@@ -97,6 +158,8 @@ def portfolios(request):
 
     if selected not in ("alpaca", "webull"):
         selected = "alpaca"
+    if selected == "webull" and not request.user.is_superuser:
+        selected = "alpaca"
 
     try:
         if selected == "webull":
@@ -104,9 +167,8 @@ def portfolios(request):
 
             broker = WebullBroker()
             context = webull_context()
-            context["positions"] = broker.positions()
-            context["orders"] = broker.orders()
-            context["open_orders"] = broker.open_orders()
+            context["positions"] = webull_positions(broker.positions())
+            context["orders"] = webull_orders(broker.orders())
         else:
             broker = AlpacaBroker()
             context = broker.account_summary()
@@ -117,6 +179,14 @@ def portfolios(request):
         context = {"error": "Broker connection unavailable."}
 
     context["selected_broker"] = selected
+    context["can_webull"] = request.user.is_superuser
+
+    if "positions" in context:
+        pl = sum(float(p.get("profit_loss") or 0) for p in context["positions"])
+        cost = sum(float(p.get("market_value") or 0) - float(p.get("profit_loss") or 0)
+                   for p in context["positions"])
+        context["open_pl"] = pl
+        context["open_pl_pct"] = 100 * pl / cost if cost > 0 else 0
 
     return render(
         request, "dashboard/portfolios.html", context
@@ -158,6 +228,9 @@ def signals(request):
 
 
 def execute_trades(request):
+    if not request.user.is_superuser:
+        from django.http import HttpResponseForbidden
+        return HttpResponseForbidden("Owner only")
     import json
     from pathlib import Path
     from django.conf import settings
@@ -265,7 +338,11 @@ def broker_list(request):
     except Exception:
         context["connected"] = False
 
+    context["show_webull"] = request.user.is_superuser
+
     try:
+        if not request.user.is_superuser:
+            raise PermissionError("owner only")
         from brokers.webull_client import WebullBroker
 
         webull = WebullBroker()
@@ -307,6 +384,9 @@ def manual_trade(request):
 
                 broker_name = request.POST.get("broker", "alpaca")
 
+                if broker_name == "webull" and not request.user.is_superuser:
+                    raise ValueError("Webull is not available for your account.")
+
                 if broker_name == "webull":
                     from brokers.webull_trading import WebullTrading
                     preview = WebullTrading().preview(request.POST)
@@ -318,7 +398,8 @@ def manual_trade(request):
 
                 token = signing.dumps({
                     "order": preview,
-                    "id": "ql-manual-" + uuid.uuid4().hex
+                    "id": "ql-" + uuid.uuid4().hex,
+                    "u": request.user.id,
                 }, salt="quantlab-manual")
 
                 context["preview"] = preview
@@ -331,7 +412,13 @@ def manual_trade(request):
                     max_age=300
                 )
 
+                if payload.get("u") != request.user.id:
+                    raise ValueError("This order belongs to another session. Start again.")
+
                 broker_name = payload["order"].get("broker", "alpaca")
+
+                if broker_name == "webull" and not request.user.is_superuser:
+                    raise ValueError("Webull is not available for your account.")
 
                 if broker_name == "webull":
                     from brokers.webull_trading import WebullTrading
@@ -361,10 +448,12 @@ def manual_trade(request):
                     context["result"] = trader.submit(
                         payload["order"], payload["id"]
                     )
-                except Exception:
+                except Exception as e:
+                    import traceback; traceback.print_exc()
                     context["error"] = (
                         "Order attempt unsuccessful or uncertain. "
                         "Check the selected broker order history before retrying."
+                        f" Reason: {str(e)[:300]}"
                     )
 
         except ValueError as e:

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Account | QuantLab{% endblock %}
+{% block content %}
+<h1>Your account</h1>
+{% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+
+<div class="panel" style="max-width:640px">
+  <h2>Alpaca paper keys</h2>
+  {% if profile.has_keys %}
+    <p>Connected: key ending <b>…{{ profile.key_hint }}</b>
+       <span class="muted">(saved {{ profile.keys_saved_at|date:"M d, Y H:i" }})</span></p>
+    <form method="post" action="/account/keys/remove/" onsubmit="return confirm('Remove your saved keys? Day trading will stop.')">{% csrf_token %}
+      <button>Remove keys</button></form>
+    <p class="muted" style="margin-top:14px">To replace them, enter new keys below.</p>
+  {% elif user.is_superuser %}
+    <p>Owner account: using the server's own Alpaca keys unless you save keys here.</p>
+  {% else %}
+    <p><b>No keys yet.</b> Trading pages stay empty until you add them.</p>
+  {% endif %}
+
+  <form method="post" action="/account/keys/" autocomplete="off" style="margin-top:12px">{% csrf_token %}
+    <label>API key ID</label>
+    <input name="api_key" style="width:100%;padding:9px;margin:4px 0 10px" required>
+    <label>Secret key</label>
+    <input name="secret_key" type="password" style="width:100%;padding:9px;margin:4px 0 10px" required>
+    <button class="primary">Save keys</button>
+  </form>
+
+  <ol class="muted" style="margin-top:16px;line-height:1.6">
+    <li>Create a free account at alpaca.markets and open the <b>Paper Trading</b> account.</li>
+    <li>Generate API keys there (paper keys only).</li>
+    <li>Paste them above. They are tested, then stored encrypted. You can remove them any time.</li>
+  </ol>
+  <p class="muted">Never share your keys. This app only ever uses paper trading.</p>
+</div>
+
+<p style="margin-top:18px"><a href="/account/password/">Change password</a></p>
+{% endblock %}

@@ -10,6 +10,9 @@ from portfolio import sync
 def sync_start(request):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
+    if not request.user.is_superuser:
+        return JsonResponse({"started": False, "error": "Only the owner can update market data."},
+                            status=403)
     return JsonResponse({"started": sync.start_sync()})
 
 
@@ -26,4 +29,4 @@ def rankings(request):
     as_of = stocks[0]["date"] if stocks else None
 
     return render(request, "dashboard/rankings.html",
-                  {"rankings": stocks, "as_of": as_of})
+                  {"rankings": stocks, "as_of": as_of, "can_sync": request.user.is_superuser})
